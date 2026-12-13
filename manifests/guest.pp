@@ -2,14 +2,14 @@
 #
 # @param image sets the system image to use to bootstrap the guest
 # @param disks sets the LVs to create for the guest
-# @param ram sets the memory given to the VM
+# @param ram sets the memory given to the VM in GB
 # @param cores sets the CPU core count given to the VM
 # @param vm_name sets the name of the VM
 # @param bridge sets the bridge interface to use for networking
 define kvm::guest (
   String $image,
   Hash[String, Hash] $disks,
-  Integer $ram = 1024,
+  Integer $ram = 1,
   Integer $cores = 1,
   String $vm_name = $title,
   Optional[String] $bridge = undef,

@@ -35,7 +35,7 @@ class kvm (
   }
 
   $total_guest_ram_mb = $guests.reduce(0) |$memo, $guest| {
-    $memo + $guest[1]['ram_mb']
+    $memo + $guest[1]['ram'] * 1024
   }
   $nr_hugepages = ceiling($total_guest_ram_mb / 2)
 
