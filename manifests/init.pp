@@ -40,7 +40,7 @@ class kvm (
   $nr_hugepages = ceiling($total_guest_ram_mb / 2)
 
   sysctl::setting { 'vm.nr_hugepages':
-    value => $nr_hugepages,
+    value => String($nr_hugepages),
   }
 
   file { '/etc/qemu':
