@@ -37,9 +37,9 @@ class kvm (
   $total_guest_ram_mb = $guests.reduce(0) |$memo, $guest| {
     $memo + $guest[1]['ram_mb']
   }
-  $nr_hugepages = ceiling($hugepage_ram_mb / 2)
+  $nr_hugepages = ceiling($total_guest_ram_mb / 2)
 
-  sysctl::setting { "vm.nr_hugepages":
+  sysctl::setting { 'vm.nr_hugepages':
     value => $nr_hugepages,
   }
 
