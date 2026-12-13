@@ -1,10 +1,19 @@
-args="-enable-kvm -machine q35 -device intel-iommu -cpu host \
-  -drive file=<%= @root_device %>,format=raw,if=virtio,aio=native,cache.direct=on \
-  -m <%= @ram %> -smp <%= @cores %> \
+args="-enable-kvm -machine q35 -cpu host \
+  -object iothread,id=iothread0 \
+  -drive file=<%= @root_device %>,format=raw,if=none,id=disk0,aio=native,cache.direct=on \
+  -device virtio-blk-pci,drive=disk0,iothread=iothread0,num-queues=<%= @cores %> \
+  -smp <%= @cores %>,sockets=1,cores=<%= @cores %>,threads=1 \
+  -m <%= @ram %> \
+  -object memory-backend-file,id=mem,size=<%= @ram %>,mem-path=/dev/hugepages,share=off,prealloc=on \
+  -numa node,memdev=mem \
   -serial unix:<%= @serial_path %>,server,nowait \
   -monitor unix:<%= @monitor_path %>,server,nowait \
-  -nic <%= @bridge ? "bridge,br=#{@bridge},model=virtio-net-pci" : 'user' %>,mac=52:54:<%= @mac_address_seed.to_i.to_s(16).rjust(8, '0').scan(/\w{2}/).join(':') %> \
-  -vnc unix:<%= @vnc_path %>"
+  -vnc unix:<%= @vnc_path %> \
+  -netdev bridge,id=net0,br=br0 \
+  -device virtio-net-pci,netdev=net0,mac=52:54:<%= @mac_address_seed.to_i.to_s(16).rjust(8, '0').scan(/\w{2}/).join(':') %>,mq=on,vectors=<%= @cores * 2 + 2 %> \
+  -vnc unix:/var/lib/kvm/vnc/grafana.sock \
+  -rtc base=utc,clock=host \
+  -global kvm-pit.lost_tick_policy=discard"
 
 haltcmd="echo 'system_powerdown' | socat - UNIX-CONNECT:<%= @monitor_path %> || true"
 waitcmd="while test -S <%= @monitor_path %> ; do date ; sleep 1s ; done"
