@@ -3,8 +3,8 @@ args="-enable-kvm -machine q35 -cpu host \
   -drive file=<%= @root_device %>,format=raw,if=none,id=disk0,aio=native,cache.direct=on \
   -device virtio-blk-pci,drive=disk0,iothread=iothread0,num-queues=<%= @cores %> \
   -smp <%= @cores %>,sockets=1,cores=<%= @cores %>,threads=1 \
-  -m <%= @ram %> \
-  -object memory-backend-file,id=mem,size=<%= @ram %>,mem-path=/dev/hugepages,share=off,prealloc=on \
+  -m <%= @ram %>G \
+  -object memory-backend-file,id=mem,size=<%= @ram %>G,mem-path=/dev/hugepages,share=off,prealloc=on \
   -numa node,memdev=mem \
   -serial unix:<%= @serial_path %>,server,nowait \
   -monitor unix:<%= @monitor_path %>,server,nowait \
